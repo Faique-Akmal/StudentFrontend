@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { studentAPI } from '../services/api';
 
 export const useStudentStore = create((set, get) => ({
-  // State
   students: [],
   currentStudent: null,
   loading: false,
@@ -10,7 +9,6 @@ export const useStudentStore = create((set, get) => ({
   operationLoading: false,
   operationError: null,
 
-  // Actions
   fetchStudents: async () => {
     set({ loading: true, error: null });
     
@@ -54,10 +52,10 @@ export const useStudentStore = create((set, get) => ({
     
     try {
       const response = await studentAPI.create(studentData);
-      // Your API returns: {"message": "Student added successfully!", "student_id": 1}
       const newStudent = { 
         id: response.data.student_id, 
-        ...studentData 
+        ...studentData,
+        photo: response.data.photo
       };
       
       set(state => ({
@@ -81,11 +79,11 @@ export const useStudentStore = create((set, get) => ({
     set({ operationLoading: true, operationError: null });
     
     try {
-      await studentAPI.update(id, studentData);
+      const response = await studentAPI.update(id, studentData);
       
       set(state => ({
         students: state.students.map(student =>
-          student.id === parseInt(id) ? { ...student, ...studentData } : student
+          student.id === parseInt(id) ? { ...student, ...studentData, photo: response.data.photo } : student
         ),
         operationLoading: false,
         operationError: null

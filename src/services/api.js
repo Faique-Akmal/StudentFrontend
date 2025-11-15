@@ -1,6 +1,5 @@
 import axios from 'axios';
 
-// Update this base URL to match your Django backend
 const BASE_URL = 'http://127.0.0.1:8000/api';
 
 const api = axios.create({
@@ -39,27 +38,47 @@ export const authAPI = {
   
   register: (userData) => 
     api.post('/auth/register/', userData),
-   // ✅ NEW LOGOUT API
+  
   logout: () => 
     api.post('/auth/logout/'),
 };
 
-
 export const studentAPI = {
   getAll: () => 
     api.get('/students/'),
-
-  getById: (id) => 
-    api.get(`/students/${id}/`),  // ✅ NEW API
   
   getById: (id) => 
     api.get(`/students/${id}/`),
   
-  create: (studentData) => 
-    api.post('/students/', studentData),
+  create: (studentData) => {
+    // ✅ FORMDATA USE KARO PHOTO KE LIYE
+    const formData = new FormData();
+    formData.append('name', studentData.name);
+    formData.append('age', studentData.age);
+    formData.append('city', studentData.city);
+    if (studentData.photo) {
+      formData.append('photo', studentData.photo);
+    }
+    
+    return api.post('/students/', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  },
   
-  update: (id, studentData) => 
-    api.put(`/students/edit/${id}/`, studentData),
+  update: (id, studentData) => {
+    // ✅ FORMDATA USE KARO PHOTO KE LIYE
+    const formData = new FormData();
+    formData.append('name', studentData.name);
+    formData.append('age', studentData.age);
+    formData.append('city', studentData.city);
+    if (studentData.photo) {
+      formData.append('photo', studentData.photo);
+    }
+    
+    return api.put(`/students/${id}/`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  },
   
   delete: (id) => 
     api.delete(`/students/delete/${id}/`),

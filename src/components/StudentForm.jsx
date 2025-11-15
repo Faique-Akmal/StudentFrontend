@@ -6,8 +6,10 @@ function StudentForm() {
   const [formData, setFormData] = useState({
     name: '',
     age: '',
-    city: ''
+    city: '',
+    photo: null
   });
+  const [photoPreview, setPhotoPreview] = useState('');
   
   const { 
     currentStudent,
@@ -40,8 +42,10 @@ function StudentForm() {
       setFormData({
         name: currentStudent.name || '',
         age: currentStudent.age || '',
-        city: currentStudent.city || ''
+        city: currentStudent.city || '',
+        photo: null
       });
+      setPhotoPreview(currentStudent.photo || '');
     }
   }, [isEdit, currentStudent]);
 
@@ -53,19 +57,44 @@ function StudentForm() {
     }));
   };
 
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFormData(prev => ({
+        ...prev,
+        photo: file
+      }));
+      
+      // Preview create karo
+      const reader = new FileReader();
+      reader.onload = () => {
+        setPhotoPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removePhoto = () => {
+    setFormData(prev => ({
+      ...prev,
+      photo: null
+    }));
+    setPhotoPreview('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validate form data
     if (!formData.name.trim() || !formData.age || !formData.city.trim()) {
-      alert('Please fill all fields');
+      alert('Please fill all required fields');
       return;
     }
 
     const studentData = {
       name: formData.name.trim(),
       age: parseInt(formData.age),
-      city: formData.city.trim()
+      city: formData.city.trim(),
+      photo: formData.photo
     };
 
     let result;
@@ -86,6 +115,36 @@ function StudentForm() {
       {operationError && <div className="alert alert-error">{operationError}</div>}
       
       <form onSubmit={handleSubmit}>
+        {/* ✅ PHOTO UPLOAD SECTION */}
+        <div className="form-group">
+          <label>Student Photo:</label>
+          <div className="photo-upload-section">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoChange}
+              className="photo-input"
+            />
+            
+            {(photoPreview || (isEdit && currentStudent?.photo)) && (
+              <div className="photo-preview">
+                <img 
+                  src={photoPreview || currentStudent?.photo} 
+                  alt="Student preview" 
+                  className="preview-image"
+                />
+                <button 
+                  type="button" 
+                  onClick={removePhoto}
+                  className="btn btn-danger btn-sm"
+                >
+                  Remove Photo
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        
         <div className="form-group">
           <label>Name:</label>
           <input

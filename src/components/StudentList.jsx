@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useStudentStore } from '../store/studentStore';
-import { useAuthStore } from '../store/authStore';
 
 function StudentList() {
   const { 
@@ -12,11 +11,6 @@ function StudentList() {
     fetchStudents, 
     deleteStudent 
   } = useStudentStore();
-
-//   const isAuthenticated = useAuthStore.getState().isAuthenticated
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  console.log(isAuthenticated);
-  
 
   useEffect(() => {
     fetchStudents();
@@ -39,7 +33,6 @@ function StudentList() {
   return (
     <div className="student-list-container">
       <div className="student-list-header">
-        {/* <h1>{isAuthenticated}</h1> */}
         <h2>Student List</h2>
         <Link to="/students/add" className="btn btn-primary">
           Add New Student
@@ -56,6 +49,7 @@ function StudentList() {
         <table className="student-table">
           <thead>
             <tr>
+              <th>Photo</th>
               <th>ID</th>
               <th>Name</th>
               <th>Age</th>
@@ -66,6 +60,19 @@ function StudentList() {
           <tbody>
             {students.map((student) => (
               <tr key={student.id}>
+                <td>
+                  <div className="student-photo">
+                    {student.photo ? (
+                      <img 
+                        src={student.photo} 
+                        alt={student.name}
+                        className="student-photo-img"
+                      />
+                    ) : (
+                      <div className="no-photo">📷</div>
+                    )}
+                  </div>
+                </td>
                 <td>{student.id}</td>
                 <td>{student.name}</td>
                 <td>{student.age}</td>
